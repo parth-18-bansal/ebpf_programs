@@ -1,10 +1,17 @@
 #include <linux/bpf.h>
 #include <bpf/bpf_helpers.h>
 
+/*
+this ebpf program will run if execve syscall is called
+*/
 SEC("tracepoint/syscalls/sys_enter_execve")
 int main(void *ctx){
     char comm[16];
+
+    // this function gets the name of the process that is currently executing on the cpu
     bpf_get_current_comm(&comm, sizeof(comm));
+
+    // this function prints debugging messages from ebpf programs into kernel tracing output
     bpf_printk("execve called by %s\n", comm);
     return 0;
 }
