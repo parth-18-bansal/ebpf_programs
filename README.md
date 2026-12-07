@@ -44,3 +44,9 @@ go get github.com/cilium/ebpf
 sudo go run .
 
 
+
+
+**************************************
+sudo apt update
+
+
