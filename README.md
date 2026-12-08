@@ -51,17 +51,20 @@ sudo apt update
 
 
 
-For running the program:
-one-time setup(per project)
-```
+## For running the program:
+```bash
 bpftool btf dump file /sys/kernel/btf/vmlinux format c > vmlinux.h
 go mod init hello-ebpf
 go get github.com/cilium/ebpf
 ```
+**Explaination**
+1. These are one-time steps(per project)
 
-After this:
-```
+
+```bash
 bpf2go -go-package main hello hello.c
 go build -o hello
 sudo ./hello
 ```
+**Explaination**
+1. bpf2go uses clang and llvm to buid the ebpf program
