@@ -50,3 +50,18 @@ sudo go run .
 sudo apt update
 
 
+
+For running the program:
+one-time setup(per project)
+```
+bpftool btf dump file /sys/kernel/btf/vmlinux format c > vmlinux.h
+go mod init hello-ebpf
+go get github.com/cilium/ebpf
+```
+
+After this:
+```
+bpf2go -go-package main hello hello.c
+go build -o hello
+sudo ./hello
+```
