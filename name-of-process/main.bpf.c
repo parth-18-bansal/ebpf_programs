@@ -3,6 +3,10 @@
 
 /*
 this ebpf program will run if execve syscall is called
+
+here we are not using vmlinux.h, it is useful when we have to read the kernel structures. 
+vmlinux.h contains the definitions of every type in kernel. In this program we reading any 
+data type of kernel.
 */
 SEC("tracepoint/syscalls/sys_enter_execve")
 int main(void *ctx){
