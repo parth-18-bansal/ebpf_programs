@@ -78,15 +78,25 @@ go get github.com/cilium/ebpf
 So here we are reading BTF data and translating it into C declarations and storing the output into 
 vmlinux.h so we need command only if we are using vmlinux.h in ebpf program.
 3. `go mod init` - initialise the go module. it creates the go.mod and go.sum
-4. `go get` - it download the cilium/ebpf
+4. `go get` - it download the cilium/ebpf, go get is use to install the dependencies. source code of download modules get cache at `go/pkg/mod/cache`. it also update the go.mod
+
 
 ```bash
 go install github.com/cilium.ebpf/cmd.bpf2go@latest
 export PATH=$PATH:$(go env GOPATH)/bin
 ```
 
+**Permanent set of path**
+1. vim ~/.bashrc
+2. add this line at the end of file: export PATH=$PATH:$(go env GOPATH)/bin
+3. source ~/.bashrc
+4. by this we can directly access the bpf2go
+
 **Explanation**
-1. installing the bpf2go cli tool and setting the path
+1. installing the bpf2go cli tool and setting the path, by setting in path we can directly access the 
+bpg2go from shell.
+2. `go install` - it is used to install the executable go tools, it download the source code,
+then compile it and the store the executable at go/bin
 
 
 ```bash
