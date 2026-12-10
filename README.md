@@ -82,7 +82,7 @@ vmlinux.h so we need command only if we are using vmlinux.h in ebpf program.
 
 
 ```bash
-go install github.com/cilium.ebpf/cmd.bpf2go@latest
+go install github.com/cilium/ebpf/cmd/bpf2go@latest
 export PATH=$PATH:$(go env GOPATH)/bin
 ```
 

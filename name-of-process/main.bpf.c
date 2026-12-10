@@ -20,4 +20,4 @@ int main(void *ctx){
     return 0;
 }
 
-char LICENSE[] SEC("license") = "GPL"
+char LICENSE[] SEC("license") = "GPL";
