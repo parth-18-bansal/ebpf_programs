@@ -9,7 +9,7 @@ vmlinux.h contains the definitions of every type in kernel. In this program we r
 data type of kernel.
 */
 SEC("tracepoint/syscalls/sys_enter_execve")
-int main(void *ctx){
+int handle_execve(void *ctx){
     char comm[16];
 
     // this function gets the name of the process that is currently executing on the cpu

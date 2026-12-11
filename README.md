@@ -113,8 +113,13 @@ sudo ./hello
                     such as loadHelloObjects() etc.
                     After this go application(Loader), can read the ebpf bytecode from generated
                     go files and load them into kernel using cilium/ebpf.
-2. `go build`     - go compiler packs the embedded bytecode into the binary
-3. `sudo ./hello` - This actually loads and runs the eBPF program
+                  - in this command arguments are like this:
+                    a. main - go package underwhich generated files will come in
+                    b. hello - prefix that will be used in nameing the generated go files and o files
+                    c. hello.c - name of the c file that we will use
+2. `go build`     - go compiler packs the embedded bytecode into the binary. so basically i have two go files, main.go(loader) and main_bpfeb.go(generated go files which embeds ebpf bytecode). this command creats a executable binary by combining them and compiling them. and we can directly run that binary.
+name of the binary will be hello.
+3. `sudo ./hello` - This actually loads and runs the eBPF program, when we run this executable binary, it will loaded the embed ebpf bytecode into the kernel and attach it to the specified tracepoint.
 
 
 **Flow**
