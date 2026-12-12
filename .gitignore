@@ -1,1 +1,4 @@
 *.o
+go.mod
+go.sum
+vmlinux.h

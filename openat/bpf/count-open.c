@@ -15,7 +15,7 @@ b) key will store the process id and value will store the number of time a proce
 struct {
     __uint(type, BPF_MAP_TYPE_HASH);
     __uint(max_entries,1024);            // how many max number of element this map can have.
-    __type(key, u32)                     // keys in the map will be of type unsigned 32 bit integers
+    __type(key, u32);                     // keys in the map will be of type unsigned 32 bit integers
     __type(value,u64);                   // values is of type 64 bit integer
 } open_count SEC(".maps");
 
@@ -24,7 +24,7 @@ struct {
 SEC("tracepoint/syscalls/sys_enter_openat")
 int count_open(void *ctx){
     // getting tgid
-    u32 pid = bpf_get_current_pid_tgid() >> 32
+    u32 pid = bpf_get_current_pid_tgid() >> 32;
 
     u64 one = 1;
 
