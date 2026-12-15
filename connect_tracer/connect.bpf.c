@@ -45,7 +45,7 @@ int handle_connect(struct trace_event_raw_sys_enter *ctx){
 
     /*
     bpf_probe_read_user reads the data from user space sa_family copy it to 
-    kernel space 'family' variable
+    ebpf program's memory 'family' variable
 
     sa family specify kind of socket address like ipv4, ipv6 etc.
     */
@@ -73,6 +73,20 @@ int handle_connect(struct trace_event_raw_sys_enter *ctx){
 
     bpf_get_current_comm(&e->comm, sizeof(e->comm));
 
-    
+    /*
+    here first we decided kind of the socket, according to that we are fetching the details
+    because each socket kind have different struct.
+    */
+    if(family == AF_INET){
+        // complete copy of the stock_addr struct
+        struct sockaddr_in sin ={};
+        bpf_probe_read_user(&sin, sizeof(sin), uaddr);
+        e->port = bpf_ntohs(sin.sin_port);
+        e->addr4 = sin.sin_addr.s_addr;
+    }
+    else{
+        struct sockaddr_in6 sin6 = {};
+        bpf_probe_read_user(&sin6, )
+    }
 
 }
