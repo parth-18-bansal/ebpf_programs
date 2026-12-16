@@ -8,7 +8,7 @@ go-init:
 	go get github.com/cilium/ebpf
 
 bpf2go:
-	bpf2go -go-package main connect connect.bpf.c
+	bpf2go -go-package main -type event connect connect.bpf.c -- -I.
 
 build:
 	go build -o main .

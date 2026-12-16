@@ -1,7 +1,9 @@
-//go: build ignore
+//go:build ignore
 
-#include<bpf/bpf_helpers.h>
 #include "vmlinux.h"
+#include<bpf/bpf_helpers.h>
+#include<bpf/bpf_tracing.h>
+#include <bpf/bpf_endian.h>
 
 #define AF_INET 2
 #define AF_INET6 10
