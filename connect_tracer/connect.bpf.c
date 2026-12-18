@@ -17,7 +17,7 @@ struct event{
     __u32 addr4; // destination port number
     __u8  addr6[16];
     char  comm[16]; // which process is initiating the network connection like curl, ping etc, which 
-                    // which process calls connect syscall()
+                    // which process calls connect syscall() , command name
 };
 
 /*
