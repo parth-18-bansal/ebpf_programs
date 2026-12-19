@@ -2,11 +2,17 @@
 
 #include "vmlinux.h"
 #include <bpf/bpf_helpers.h>
+#include <bpf/bpf_core_read.h>
 
 #define AF_INET 2
 #define AF_INET6 10
 #define DIR_OUTBOUND 1
 #define DIR_INBOUND 2
+
+#define EVENT_CONNECT  1
+#define EVENT_CONNECT_FAIL 2
+#define EVENT_ACCEPT 3
+#define EVENT_CLOSE 4
 
 // connection struct
 struct conn {
@@ -30,7 +36,7 @@ struct event {
     __u16 sport;           // source port;
     __u16 dport;           // destination port;
     __u16 family;          //ipv4 or ipv6
-    __u8 type;             // socket type
+    __u8 type;             // type of event
     __u8 direction;
     __u8 oldstate;
     __u8 newstate;
@@ -53,6 +59,8 @@ struct {
 } events SEC(".maps");
 
 /*
+this function basically prepares the event struct and stores it in events map
+which we pass then to user space
 */
 static __always_inline void emit(
     struct trace_event_raw_inet_sock_set_state *ctx,
@@ -86,7 +94,28 @@ static __always_inline void emit(
     e->sport     = ctx->sport;
     e->dport     = ctx->dport;
 
-    
+    /*
+    here we are using function because if adderess is wrong then there can kernel fualt
+    function will handle that
+    */
+    if(ctx->family == AF_INET){
+        bpf_probe_read_kernel(e->saddr, 4, ctx->saddr);
+        bpf_probe_read_kernel(e->daddr, 4, ctx->daddr);
+    }
+    else{
+        bpf_probe_read_kernel(e->saddr, 16, ctx->saddr_v6);
+        bpf_probe_read_kernel(e->daddr, 16, ctx->daddr_v6);
+    }
+
+    if(type == EVENT_CLOSE){
+        // tcp_sock struct object stores value of how much bytes of data received and 
+        // transmitted
+        struct tcp_sock *tp = (struct tcp_sock *)(long)ctx->skaddr;
+        e->rx_bytes = BPF_CORE_READ(tp, bytes_received);
+        e->tx_bytes = BPF_CORE_READ(tp, bytes_acked);
+    }
+
+    bpf_ringbuf_submit(e,0);
 }
 
 /*
@@ -95,8 +124,6 @@ like closed. syn_sent, establised etc
 
 here kernel give the details about the event via struct trace_event_raw_inet_sock_set_state
 we can see what info kernel will give by see the content of this file: /sys/kernel/tracing/events/sock/inet_sock_set_state
-
-
 */
 SEC("tracepoint/sock/inet_sock_set_state")
 int handel_set_state(struct trace_event_raw_inet_sock_set_state *ctx){
@@ -109,7 +136,7 @@ int handel_set_state(struct trace_event_raw_inet_sock_set_state *ctx){
         return 0;
     }
 
-    // each connection has crossponding sock struct, via which we store info
+    // each TCP connection has crossponding tcp_sock struct, via which we store info
     // about the connection. skaddr is the address of that sock struct's object
     __u64 sk = (__u64)ctx->skaddr;
 
@@ -147,6 +174,10 @@ int handel_set_state(struct trace_event_raw_inet_sock_set_state *ctx){
                 return 0; // handshake started before the tracer attached
             }
             c->est_ns = now;
+            emit(
+                ctx, c, c->direction == DIR_OUTBOUND ? EVENT_CONNECT : EVENT_ACCEPT,
+                now - c->start_ns, 0 
+            );
             break;
         }
 
@@ -155,14 +186,18 @@ int handel_set_state(struct trace_event_raw_inet_sock_set_state *ctx){
             if(!c){
                 return 0;
             }
+            if(oldstate == TCP_SYN_SENT){
+                emit(ctx, c, EVENT_CONNECT_FAIL, now - c->start_ns, 0);
+            }
+            else{
+                emit(ctx, c, EVENT_CLOSE, 0, now - c->est_ns);
+            }
             bpf_map_delete_elem(&conns, &sk);
             break;
         }
-
-        return 0;
     }
 
-
-
-
+    return 0;
 }
+
+char LICENSE[] SEC("license") = "GPL";
