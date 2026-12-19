@@ -46,6 +46,8 @@ struct event {
     char comm[16];         // command used to start the connection
 };
 
+const struct event *unused __attribute__((unused));
+
 struct {
     __uint(type, BPF_MAP_TYPE_HASH);
     __uint(max_entries, 65536);
