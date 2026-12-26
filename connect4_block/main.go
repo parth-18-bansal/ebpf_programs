@@ -62,7 +62,7 @@ func run(args []string) error {
 	// deleting the cgroup on ctrl+c
 	defer func(){
 		if err := os.Remove(cgroupPath); err != nil{
-			log.printf("remove cgroup: %v", err)
+			log.Printf("remove cgroup: %v", err)
 		}
 	}()
 	

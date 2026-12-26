@@ -1,7 +1,8 @@
 //go:build ignore
 
+#include "vmlinux.h"
 #include <bpf/bpf_helpers.h>
-#include <linux/bpf.h>
+#include <bpf/bpf_endian.h>
 
 #ifndef BLOCKED_IP
 #define BLOCKED_IP 0x01010101
